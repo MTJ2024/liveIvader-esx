@@ -152,7 +152,11 @@ RegisterNetEvent('liveInvader:server:deleteAd', function(adId)
             Wait(500)
             TriggerClientEvent('liveInvader:client:receiveAds', -1, activeAds)
             -- Refresh player's ads list
-            TriggerEvent('liveInvader:server:getMyAds')
+            MySQL.query('SELECT * FROM liveinvader_ads WHERE identifier = ? ORDER BY created_at DESC LIMIT 20', {
+                xPlayer.getIdentifier()
+            }, function(myResults)
+                TriggerClientEvent('liveInvader:client:receiveMyAds', src, myResults or {})
+            end)
         else
             TriggerClientEvent('liveInvader:client:notify', src, 'Anzeige nicht gefunden oder gehört dir nicht.', 'error')
         end

@@ -321,8 +321,8 @@
         notificationText.textContent = message;
         notification.className = 'notification ' + (type || 'info');
 
-        // Force reflow for re-animation
-        notification.offsetHeight;
+        // Force reflow to restart CSS transition animation
+        void notification.offsetHeight;
         notification.classList.add('show');
 
         notificationTimeout = setTimeout(function () {
