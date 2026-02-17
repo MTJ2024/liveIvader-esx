@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS `liveinvader_ads` (
     `duration` INT(11) NOT NULL DEFAULT 15,
     `price` INT(11) NOT NULL DEFAULT 0,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `expires_at` TIMESTAMP NOT NULL,
+    `expires_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `active` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`id`),
     INDEX `idx_active_expires` (`active`, `expires_at`),
