@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveInvader</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Main Menu Panel -->
+    <div id="app" class="hidden">
+        <div class="liveinvader-panel">
+            <div class="panel-header">
+                <div class="logo">
+                    <span class="logo-icon">📡</span>
+                    <span class="logo-text">Live<span class="accent">Invader</span></span>
+                </div>
+                <button class="close-btn" id="closeBtn">&times;</button>
+            </div>
+
+            <div class="panel-tabs">
+                <button class="tab active" data-tab="create">Anzeige aufgeben</button>
+                <button class="tab" data-tab="browse">Aktuelle Anzeigen</button>
+                <button class="tab" data-tab="myads">Meine Anzeigen</button>
+            </div>
+
+            <div class="panel-content">
+                <!-- Create Ad Tab -->
+                <div id="tab-create" class="tab-content active">
+                    <div class="form-group">
+                        <label>Kategorie</label>
+                        <div class="category-grid" id="categoryGrid">
+                            <!-- Categories injected by JS -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Titel <span class="char-count" id="titleCount">0/50</span></label>
+                        <input type="text" id="adTitle" class="form-input" placeholder="Kurzer Titel für deine Anzeige..." maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nachricht <span class="char-count" id="messageCount">0/200</span></label>
+                        <textarea id="adMessage" class="form-input form-textarea" placeholder="Beschreibe deine Anzeige..." maxlength="200"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Telefonnummer (optional)</label>
+                        <input type="text" id="adPhone" class="form-input" placeholder="Deine Telefonnummer..." maxlength="20">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Laufzeit & Kosten</label>
+                        <div class="price-grid" id="priceGrid">
+                            <!-- Prices injected by JS -->
+                        </div>
+                    </div>
+
+                    <div class="form-group cost-summary" id="costSummary" style="display:none;">
+                        <div class="cost-row">
+                            <span>Gewählte Laufzeit:</span>
+                            <span id="selectedDuration">-</span>
+                        </div>
+                        <div class="cost-row total">
+                            <span>Gesamtkosten:</span>
+                            <span id="totalCost">$0</span>
+                        </div>
+                    </div>
+
+                    <button class="submit-btn" id="submitBtn">
+                        <span>📤</span> Anzeige aufgeben
+                    </button>
+                </div>
+
+                <!-- Browse Ads Tab -->
+                <div id="tab-browse" class="tab-content">
+                    <div class="ads-list" id="adsList">
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <p>Keine aktiven Anzeigen vorhanden.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Ads Tab -->
+                <div id="tab-myads" class="tab-content">
+                    <div class="ads-list" id="myAdsList">
+                        <div class="empty-state">
+                            <span class="empty-icon">📭</span>
+                            <p>Du hast keine Anzeigen.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ad Display Overlay (left side of screen) -->
+    <div id="adOverlay" class="ad-overlay hidden">
+        <div class="ad-card">
+            <div class="ad-card-header">
+                <span class="ad-card-logo">📡 Live<span class="accent">Invader</span></span>
+                <span class="ad-card-category" id="overlayCategory"></span>
+            </div>
+            <div class="ad-card-body">
+                <h3 class="ad-card-title" id="overlayTitle"></h3>
+                <p class="ad-card-message" id="overlayMessage"></p>
+            </div>
+            <div class="ad-card-footer">
+                <span class="ad-card-author" id="overlayAuthor"></span>
+                <span class="ad-card-phone" id="overlayPhone"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Centered Notification -->
+    <div id="notifyOverlay" class="notify-overlay notify-hidden">
+        <div class="notify-box">
+            <div class="notify-icon-wrap">
+                <span class="notify-icon" id="notifyIcon">📡</span>
+            </div>
+            <div class="notify-content">
+                <div class="notify-title" id="notifyTitle">LiveInvader</div>
+                <div class="notify-message" id="notifyMessage"></div>
+            </div>
+            <div class="notify-timer-bar" id="notifyBar"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
