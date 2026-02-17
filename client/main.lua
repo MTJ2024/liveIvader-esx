@@ -78,7 +78,7 @@ function OpenLiveInvaderMenu()
     if isMenuOpen then return end
     isMenuOpen = true
     SetNuiFocus(true, true)
-    SendNUIMessage({ action = 'open' })
+    SendNUIMessage({ action = 'open', resourceName = GetCurrentResourceName() })
     TriggerServerEvent('liveInvader:server:getConfig')
     TriggerServerEvent('liveInvader:server:getMyAds')
 end
@@ -141,7 +141,6 @@ RegisterNetEvent('liveInvader:client:notify', function(message, notifyType)
         message = message,
         type = notifyType or 'info'
     })
-    ESX.ShowNotification(message)
 end)
 
 -- Ad display loop - shows ads on the left side of screen

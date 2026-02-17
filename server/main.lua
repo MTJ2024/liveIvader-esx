@@ -91,15 +91,16 @@ RegisterNetEvent('liveInvader:server:submitAd', function(data)
         end
 
         -- Check if player can afford it
-        if xPlayer.getMoney() < price then
-            if xPlayer.getAccount('bank').money < price then
-                TriggerClientEvent('liveInvader:client:notify', src, 'Du hast nicht genug Geld. Benötigt: $' .. price, 'error')
-                return
-            else
-                xPlayer.removeAccountMoney('bank', price, 'LiveInvader Anzeige')
-            end
-        else
+        local paymentMethod = nil
+        if xPlayer.getMoney() >= price then
             xPlayer.removeMoney(price, 'LiveInvader Anzeige')
+            paymentMethod = 'Bargeld'
+        elseif xPlayer.getAccount('bank').money >= price then
+            xPlayer.removeAccountMoney('bank', price, 'LiveInvader Anzeige')
+            paymentMethod = 'Bank'
+        else
+            TriggerClientEvent('liveInvader:client:notify', src, 'Du hast nicht genug Geld (Bar oder Bank). Benötigt: $' .. price, 'error')
+            return
         end
 
         -- Get player name
@@ -119,7 +120,7 @@ RegisterNetEvent('liveInvader:server:submitAd', function(data)
             duration
         }, function(insertId)
             if insertId then
-                TriggerClientEvent('liveInvader:client:notify', src, 'Anzeige erfolgreich aufgegeben! Kosten: $' .. price, 'success')
+                TriggerClientEvent('liveInvader:client:notify', src, 'Anzeige aufgegeben! $' .. price .. ' (' .. paymentMethod .. ') abgezogen.', 'success')
                 LoadActiveAds()
                 -- Notify all clients about new ad
                 Wait(500)

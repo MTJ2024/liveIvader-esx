@@ -113,9 +113,18 @@
         </div>
     </div>
 
-    <!-- Notification -->
-    <div id="notification" class="notification hidden">
-        <span id="notificationText"></span>
+    <!-- Custom Centered Notification -->
+    <div id="notifyOverlay" class="notify-overlay notify-hidden">
+        <div class="notify-box">
+            <div class="notify-icon-wrap">
+                <span class="notify-icon" id="notifyIcon">📡</span>
+            </div>
+            <div class="notify-content">
+                <div class="notify-title" id="notifyTitle">LiveInvader</div>
+                <div class="notify-message" id="notifyMessage"></div>
+            </div>
+            <div class="notify-timer-bar" id="notifyBar"></div>
+        </div>
     </div>
 
     <script src="js/app.js"></script>

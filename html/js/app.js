@@ -7,12 +7,27 @@
     let myAds = [];
     let browseAds = [];
     let notificationTimeout = null;
+    let resourceName = 'liveInvader-esx';
+
+    // ===== NUI Helper =====
+    function nuiCallback(name, data) {
+        return fetch('https://' + resourceName + '/' + name, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data || {})
+        }).catch(function () {
+            // Silently handle - expected outside FiveM NUI environment
+        });
+    }
 
     // ===== DOM References =====
     const app = document.getElementById('app');
     const adOverlay = document.getElementById('adOverlay');
-    const notification = document.getElementById('notification');
-    const notificationText = document.getElementById('notificationText');
+    const notifyOverlay = document.getElementById('notifyOverlay');
+    const notifyIcon = document.getElementById('notifyIcon');
+    const notifyTitle = document.getElementById('notifyTitle');
+    const notifyMessage = document.getElementById('notifyMessage');
+    const notifyBar = document.getElementById('notifyBar');
 
     // Form elements
     const categoryGrid = document.getElementById('categoryGrid');
@@ -46,6 +61,9 @@
 
         switch (data.action) {
             case 'open':
+                if (data.resourceName) {
+                    resourceName = data.resourceName;
+                }
                 app.classList.remove('hidden');
                 resetForm();
                 break;
@@ -101,15 +119,20 @@
 
     // ===== Close Button =====
     closeBtn.addEventListener('click', function () {
-        fetch('https://liveInvader-esx/close', { method: 'POST', body: JSON.stringify({}) });
+        closeMenu();
     });
 
     // ===== Escape Key =====
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            fetch('https://liveInvader-esx/close', { method: 'POST', body: JSON.stringify({}) });
+            closeMenu();
         }
     });
+
+    function closeMenu() {
+        app.classList.add('hidden');
+        nuiCallback('close');
+    }
 
     // ===== Render Categories =====
     function renderCategories() {
@@ -182,22 +205,19 @@
             return;
         }
 
-        fetch('https://liveInvader-esx/submitAd', {
-            method: 'POST',
-            body: JSON.stringify({
-                category: selectedCategory,
-                title: adTitle.value.trim(),
-                message: adMessage.value.trim(),
-                phoneNumber: adPhone.value.trim(),
-                duration: selectedPrice.duration
-            })
+        nuiCallback('submitAd', {
+            category: selectedCategory,
+            title: adTitle.value.trim(),
+            message: adMessage.value.trim(),
+            phoneNumber: adPhone.value.trim(),
+            duration: selectedPrice.duration
         });
 
         resetForm();
 
         // Refresh my ads after a short delay
         setTimeout(function () {
-            fetch('https://liveInvader-esx/refreshAds', { method: 'POST', body: JSON.stringify({}) });
+            nuiCallback('refreshAds');
         }, 1500);
     });
 
@@ -216,9 +236,7 @@
 
     // ===== Render Browse Ads =====
     function renderBrowseAds() {
-        // We'll use myAds list here since the server sends all ads to the overlay
-        // For the browse tab, we'll request them
-        fetch('https://liveInvader-esx/refreshAds', { method: 'POST', body: JSON.stringify({}) });
+        nuiCallback('refreshAds');
     }
 
     // ===== Render My Ads =====
@@ -269,12 +287,9 @@
             btn.addEventListener('click', function () {
                 var adId = this.getAttribute('data-id');
                 if (adId) {
-                    fetch('https://liveInvader-esx/deleteAd', {
-                        method: 'POST',
-                        body: JSON.stringify({ id: parseInt(adId, 10) })
-                    });
+                    nuiCallback('deleteAd', { id: parseInt(adId, 10) });
                     setTimeout(function () {
-                        fetch('https://liveInvader-esx/refreshAds', { method: 'POST', body: JSON.stringify({}) });
+                        nuiCallback('refreshAds');
                     }, 500);
                 }
             });
@@ -299,7 +314,6 @@
         overlayPhone.textContent = ad.phone_number ? '📞 ' + ad.phone_number : '';
 
         adOverlay.classList.remove('hidden');
-        // Trigger animation after a frame
         requestAnimationFrame(function () {
             adOverlay.classList.add('show');
         });
@@ -312,24 +326,46 @@
         }, 500);
     }
 
-    // ===== Notifications =====
+    // ===== Custom Centered Notification System =====
     function showNotification(message, type) {
         if (notificationTimeout) {
             clearTimeout(notificationTimeout);
         }
 
-        notificationText.textContent = message;
-        notification.className = 'notification ' + (type || 'info');
+        var icons = {
+            success: '✅',
+            error: '❌',
+            info: '📡',
+            warning: '⚠️'
+        };
+        var titles = {
+            success: 'Erfolg',
+            error: 'Fehler',
+            info: 'LiveInvader',
+            warning: 'Achtung'
+        };
 
-        // Force reflow to restart CSS transition animation
-        void notification.offsetHeight;
-        notification.classList.add('show');
+        var t = type || 'info';
+        notifyIcon.textContent = icons[t] || '📡';
+        notifyTitle.textContent = titles[t] || 'LiveInvader';
+        notifyMessage.textContent = message;
+        notifyOverlay.className = 'notify-overlay notify-' + t;
+        notifyBar.className = 'notify-timer-bar notify-bar-' + t;
+
+        // Force reflow to restart animation
+        void notifyOverlay.offsetHeight;
+        void notifyBar.offsetHeight;
+
+        notifyOverlay.classList.add('notify-show');
+        notifyBar.style.animation = 'none';
+        void notifyBar.offsetHeight;
+        notifyBar.style.animation = 'notifyTimer 4s linear forwards';
 
         notificationTimeout = setTimeout(function () {
-            notification.classList.remove('show');
+            notifyOverlay.classList.remove('notify-show');
             notificationTimeout = setTimeout(function () {
-                notification.className = 'notification hidden';
-            }, 400);
+                notifyOverlay.className = 'notify-overlay notify-hidden';
+            }, 500);
         }, 4000);
     }
 
